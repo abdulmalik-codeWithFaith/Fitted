@@ -1,26 +1,23 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import GeneratePage from "./pages/GeneratePage";
+import LandingPage from "./pages/LandingPage";
+import { UpdatePage } from "./pages/PlaceholderPages";
+import ResultsPage from "./pages/ResultsPage";
+import SignInPage from "./pages/SignInPage";
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/generate" element={<GeneratePage />} />
+          <Route path="/update" element={<UpdatePage />} />
+          <Route path="/signin" element={<SignInPage />} />
+          <Route path="/results" element={<ResultsPage />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;
