@@ -31,8 +31,9 @@ export default function SignInPage() {
   );
 
   const [mode, setMode] = useState<Mode>("signup");
-  const [name, setName] = useState(pending?.form.fullName ?? "");
-  const [email, setEmail] = useState(pending?.form.email ?? "");
+  // A new CV already has the person's details. An uploaded CV doesn't, so those stay blank.
+  const [name, setName] = useState(pending?.mode === "generate" ? pending.form.fullName : "");
+  const [email, setEmail] = useState(pending?.mode === "generate" ? pending.form.email : "");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -83,19 +84,29 @@ export default function SignInPage() {
     }
   };
 
-  const { form } = pending;
-  const summary = [
-    { label: "Target job", value: form.targetRole },
-    { label: "Cover letter", value: form.wantsCoverLetter ? "Included" : "Not included" },
-    {
-      label: "From your answers",
-      value: [
-        plural(form.education.length, "school", "schools"),
-        plural(form.experience.length, "job", "jobs"),
-        plural(form.skills.length, "skill", "skills"),
-      ].join(", "),
-    },
-  ];
+  const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+  const summary =
+    pending.mode === "generate"
+      ? [
+          { label: "Target job", value: pending.form.targetRole },
+          { label: "Cover letter", value: pending.form.wantsCoverLetter ? "Included" : "Not included" },
+          {
+            label: "From your answers",
+            value: [
+              plural(pending.form.education.length, "school", "schools"),
+              plural(pending.form.experience.length, "job", "jobs"),
+              plural(pending.form.skills.length, "skill", "skills"),
+            ].join(", "),
+          },
+        ]
+      : [
+          { label: "Your CV", value: pending.form.fileName },
+          {
+            label: "Job description",
+            value: plural(wordCount(pending.form.jobDescription), "word", "words"),
+          },
+          { label: "Cover letter", value: pending.form.wantsCoverLetter ? "Included" : "Not included" },
+        ];
 
   return (
     <div className="min-h-screen">
@@ -104,11 +115,11 @@ export default function SignInPage() {
           {APP_NAME}
         </Link>
         <Link
-          to="/generate"
+          to={pending.mode === "generate" ? "/generate" : "/update"}
           className="flex items-center gap-1.5 text-sm font-medium text-ink/70 transition-colors hover:text-ink"
         >
           <ArrowLeft size={16} aria-hidden="true" />
-          Edit your answers
+          {pending.mode === "generate" ? "Edit your answers" : "Back to the form"}
         </Link>
       </header>
 
@@ -118,8 +129,9 @@ export default function SignInPage() {
             Sign in to see your CV.
           </h1>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-ink/75">
-            Your answers are saved on this device. Create an account or sign in and we'll build your
-            CV.
+            {pending.mode === "generate"
+              ? "Your answers are saved on this device. Create an account or sign in and we'll build your CV."
+              : "Your CV and job description are ready. Create an account or sign in and we'll update your CV."}
           </p>
 
           <dl className="mt-10 space-y-5">

@@ -6,7 +6,7 @@ import {
   GenerateCvForm,
   ProjectEntry,
 } from "../types/cv";
-import { loadDraft } from "./storage";
+import { loadDraft, saveDraft } from "./storage";
 
 let counter = 0;
 export const uid = () =>
@@ -72,6 +72,16 @@ export function loadInitialForm(): GenerateCvForm {
     if (!Array.isArray(merged[key])) (merged as Record<string, unknown>)[key] = base[key];
   }
   return merged;
+}
+
+/**
+ * After a CV is built, keep the person's own details for next time but clear
+ * the job-specific fields, so "Create another CV" starts with a fresh target.
+ */
+export function resetJobFieldsInDraft() {
+  const draft = loadDraft();
+  if (!draft) return;
+  saveDraft({ ...loadInitialForm(), targetRole: "", jobDescription: "", wantsCoverLetter: false });
 }
 
 export function patchList<T extends { id: string }>(list: T[], id: string, patch: Partial<T>): T[] {
